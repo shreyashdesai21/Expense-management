@@ -1,0 +1,51 @@
+// ---------------------------------------
+// Prisma schema for Expense Management App
+// ---------------------------------------
+datasource db {
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// --------------------
+// User table
+// --------------------
+model User {
+  id         Int       @id @default(autoincrement())
+  name       String
+  email      String    @unique
+  password   String
+  createdAt  DateTime  @default(now())
+  expenses   Expense[]
+}
+
+// --------------------
+// Expense table
+// --------------------
+model Expense {
+  id          Int       @id @default(autoincrement())
+  title       String
+  amount      Float
+  category    String
+  currency    String     @default("INR")
+  userId      Int
+  createdAt   DateTime   @default(now())
+
+  user        User       @relation(fields: [userId], references: [id])
+}
+
+// --------------------
+// Currency Rate table
+// --------------------
+model CurrencyRate {
+  id            Int      @id @default(autoincrement())
+  baseCurrency  String
+  targetCurrency String
+  rate          Float
+  updatedAt     DateTime @default(now())
+}
